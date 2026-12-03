@@ -39,7 +39,7 @@ W folderze programu (np. `C:\Programy\PhotoN`):
 | Plik | Co robi |
 |---|---|
 | `PhotoN.exe` | Aplikacja z oknem. Można przypiąć do paska zadań lub utworzyć skrót na pulpicie. |
-| `photon-backup.exe` | Agent kopii zapasowej z konsoli (`--profile`, `--status`, `--stop`, `--list`) — patrz [5.5](#55-kopia-zapasowa-agent-w-tle). |
+| `photon-backup.exe` | Agent kopii zapasowej z konsoli (`--profile`, `--status`, `--stop`, `--list`, `--version`) — patrz [5.5](#55-kopia-zapasowa-agent-w-tle). |
 | `autostart.bat` (+ `autostart.ps1`) | Włącza / wyłącza uruchamianie kopii zapasowej razem z Windows — patrz [5.5a](#55a-uruchamianie-kopii-zapasowej-razem-z-windows-autostartbat). |
 
 ### 2.2. Ze źródeł (w trakcie rozwijania)
@@ -72,10 +72,13 @@ bez instalowania Javy i Mavena.
    Skrypt:
    1. buduje aplikację Mavenem (bez testów) i kopiuje potrzebne biblioteki do `target\jpackage-input`,
    2. narzędziem `jpackage` (z JDK) tworzy `dist\PhotoN\` z wbudowaną Javą,
-   3. pakuje wynik do `dist\PhotoN-2.0.zip`.
+   3. pakuje wynik do `dist\PhotoN-<wersja>.zip` (np. `PhotoN-2.0.0.zip`).
 3. Wynik:
    - `dist\PhotoN\` — gotowy program (ok. 165 MB),
-   - `dist\PhotoN-2.0.zip` — to samo spakowane do przeniesienia (ok. 70 MB).
+   - `dist\PhotoN-<wersja>.zip` — to samo spakowane do przeniesienia (ok. 70 MB).
+
+Skrypt wypisuje wersję i commit, z którego zbudowano program, oraz ostrzega, gdy w projekcie są
+niezatwierdzone zmiany (program pokaże wtedy wersję z dopiskiem `+zmiany`).
 
 Przed eksportem warto uruchomić testy (`testy.bat`) — `eksport.bat` ich nie uruchamia.
 
@@ -113,8 +116,9 @@ Aby przenieść je na inny komputer:
   w środku — warto budować zawsze tym samym.
 - **Wbudowana Java zawiera `java.exe` i `javaw.exe`** (opcja `--jlink-options` w `eksport.bat`, bez
   `--strip-native-commands`) — PhotoN uruchamia nimi agenta w tle. Nie usuwaj tej opcji.
-- **Wersja programu** jest ustawiona w `eksport.bat` (`APP_VERSION=2.0`) — przy kolejnych wydaniach podnieś ją
-  (zmienia się też nazwa pliku ZIP).
+- **Wersja programu** jest ustawiona w jednym miejscu: `<version>` w `pom.xml` (np. `2.0.0`). Przy kolejnych
+  wydaniach podnieś ją tam — zmieni się wersja w aplikacji, w agencie, we właściwościach `PhotoN.exe` i nazwa
+  pliku ZIP. Patrz [3.5](#35-wersja-programu).
 - **Ikona** pochodzi z `photon.ico` w folderze projektu.
 - **Agent uruchomiony z PhotoN działa z folderu programu** — przed usunięciem lub aktualizacją folderu programu
   zatrzymaj agenta. `eksport.bat` sam odmówi pracy, jeśli działa agent uruchomiony z `dist\PhotoN`
@@ -125,6 +129,31 @@ Aby przenieść je na inny komputer:
   Wystarcza rozpakowanie ZIP. Gdyby był potrzebny: zainstaluj WiX Toolset i w `eksport.bat` zmień
   `--type app-image` na `--type msi` (z opcjami `--win-menu --win-shortcut --win-dir-chooser`).
 - `dist\` i `target\` są w `.gitignore` — wyniki eksportu nie trafiają do repozytorium.
+
+### 3.5. Wersja programu
+
+Każda kompilacja ma **numer wersji** (z `pom.xml`) i — gdy budujesz z repozytorium git — **skrót commita**,
+np. `2.0.0 (cf3310d)`. Dopisek `+zmiany`, np. `2.0.0 (cf3310d+zmiany)`, oznacza program zbudowany
+z niezatwierdzonymi zmianami (nie odpowiada dokładnie żadnemu commitowi).
+
+Gdzie widać wersję:
+
+| Miejsce | Co pokazuje |
+|---|---|
+| Logo w menu bocznym | numer wersji; po najechaniu — commit i data zbudowania |
+| Pasek stanu (na dole okna) | wersja z commitem |
+| *Ustawienia → O programie* | wersja, kompilacja (commit, data commita, data zbudowania), Java, system; przycisk *Kopiuj informacje o wersji* (do zgłaszania problemów) |
+| *Kopia zapasowa → Stan agenta* | *Wersja agenta* — na żółto, gdy agent działa w innej wersji niż program |
+| Okno *Pokaż stan* agenta | wersja w pasku tytułu |
+| `photon-backup --version` | wersja i kompilacja; `--status` pokazuje też wersję działającego agenta |
+| Dziennik agenta | wersja przy każdym uruchomieniu agenta |
+
+**Agent w innej wersji niż program.** Agent działa jako osobny proces, więc po eksporcie albo aktualizacji
+dalej używa starej wersji, dopóki go nie uruchomisz ponownie. PhotoN to wykrywa i pokazuje ostrzeżenie
+w *Stanie agenta* — wtedy zatrzymaj agenta i uruchom go ponownie.
+
+**Nowa wersja:** zmień `<version>` w `pom.xml` (np. `2.0.0` → `2.1.0`), zatwierdź zmiany (commit)
+i uruchom `eksport.bat`.
 
 ---
 
@@ -381,6 +410,7 @@ photon-backup --check --profile "Telefon" --profile "Tablet"   tylko sprawdza, c
 photon-backup --status              stan agenta (także uruchomionego z PhotoN), osobno dla każdego profilu
 photon-backup --stop                zatrzymuje agenta
 photon-backup --list                lista profili „Archiwizacji telefonu”
+photon-backup --version             wersja programu (numer, commit, data zbudowania)
 ```
 
 `photon-backup.bat` (źródła) najpierw kompiluje kod i kopiuje potrzebne biblioteki (bez JavaFX) do

@@ -1,5 +1,6 @@
 package com.photon.backup;
 
+import com.photon.AppVersion;
 import com.photon.duplicates.scan.HashCache;
 import com.photon.phonearchive.ArchiveIndex;
 import com.photon.phonearchive.PhoneArchiveOptions;
@@ -189,7 +190,7 @@ public class AgentLoop {
     private void loop() {
         startedAt = clock.instant();
         BackupLog.rotateIfLarge(files.logFile());
-        journal.log("Agent uruchomiony (PID " + ProcessHandle.current().pid() + "), "
+        journal.log("Agent " + AppVersion.current().text() + " uruchomiony (PID " + ProcessHandle.current().pid() + "), "
                 + (channels.size() == 1 ? "profil „" + channels.get(0).name() + "”."
                 : "profile: " + String.join(", ", channels.stream().map(ProfileChannel::name).toList()) + "."));
         channels.forEach(c -> c.start(safetyCheck));
@@ -336,7 +337,8 @@ public class AgentLoop {
     private void writeStatus(AgentStatus.State state) {
         boolean running = state == AgentStatus.State.RUNNING;
         AgentStatus status = new AgentStatus(state, ProcessHandle.current().pid(), startedAt,
-                running ? null : clock.instant(), channels.stream().map(c -> c.status(running)).toList());
+                running ? null : clock.instant(), channels.stream().map(c -> c.status(running)).toList(),
+                AppVersion.current().text());
         journal.statusChanged(status);
         statusFile.write(status);
     }

@@ -1,5 +1,6 @@
 package com.photon.backup;
 
+import com.photon.AppVersion;
 import com.photon.AppPaths;
 import com.photon.JsonFileStore;
 import com.photon.duplicates.scan.HashCache;
@@ -68,6 +69,12 @@ public final class BackupAgent {
                     yield names == null ? usage(out) : check(names, out);
                 }
                 case "--status" -> status(control, out);
+                case "--version", "-v" -> {
+                    AppVersion version = AppVersion.current();
+                    out.println("PhotoN " + version.text());
+                    out.println(version.buildText());
+                    yield EXIT_OK;
+                }
                 case "--stop" -> stop(control, out);
                 case "--list" -> list(out);
                 default -> usage(out);
@@ -176,6 +183,11 @@ public final class BackupAgent {
         Optional<AgentStatus> status = control.readStatus();
         out.println(running ? "Agent działa." : "Agent nie działa.");
         status.ifPresent(s -> {
+            if (s.version() != null) {
+                out.println("Wersja agenta: " + s.version()
+                        + (s.version().equals(AppVersion.current().text()) ? "" : "  (ten program: "
+                        + AppVersion.current().text() + " — uruchom agenta ponownie, by używał tej wersji)"));
+            }
             if (running) {
                 out.println("PID: " + s.pid() + ", od: " + TIME.format(s.startedAt()));
             } else if (s.stoppedAt() != null) {
@@ -252,6 +264,7 @@ public final class BackupAgent {
                   photon-backup --status            pokazuje stan agenta
                   photon-backup --stop              zatrzymuje działającego agenta
                   photon-backup --list              wypisuje profile „Archiwizacji telefonu”
+                  photon-backup --version           wypisuje wersję programu (numer, commit, data)
 
                 Folder danych: %s""".formatted(AppPaths.dataDir()));
     }

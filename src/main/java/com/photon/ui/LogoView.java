@@ -1,5 +1,6 @@
 package com.photon.ui;
 
+import com.photon.AppVersion;
 import com.photon.PhotonApp;
 import javafx.geometry.Pos;
 import javafx.scene.SnapshotParameters;
@@ -38,6 +39,11 @@ public class LogoView extends HBox {
 
         Label version = new Label(PhotonApp.APP_VERSION);
         version.getStyleClass().add("logo-version");
+        AppVersion current = AppVersion.current();
+        javafx.scene.control.Tooltip tip = new javafx.scene.control.Tooltip(
+                "Wersja " + current.text() + "\n" + current.buildText());
+        tip.setShowDelay(javafx.util.Duration.millis(300));
+        version.setTooltip(tip);
 
         HBox nameRow = new HBox(8, name, version);
         nameRow.setAlignment(Pos.CENTER_LEFT);

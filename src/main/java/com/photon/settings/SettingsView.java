@@ -1,6 +1,7 @@
 package com.photon.settings;
 
 import com.photon.AppPaths;
+import com.photon.AppVersion;
 import com.photon.PhotonApp;
 import com.photon.ui.Desktops;
 import com.photon.ui.Dialogs;
@@ -264,18 +265,38 @@ public class SettingsView extends BorderPane {
 
     private Node buildAboutSection() {
         GridPane grid = formGrid();
-        grid.addRow(0, fieldLabel("Wersja"), value(PhotonApp.APP_NAME + " " + PhotonApp.APP_VERSION));
-        grid.addRow(1, fieldLabel("Java"), value(System.getProperty("java.version")
-                + " (" + System.getProperty("java.vendor") + ")"));
-        grid.addRow(2, fieldLabel("JavaFX"), value(System.getProperty("javafx.version")));
-        grid.addRow(3, fieldLabel("System"), value(System.getProperty("os.name") + " "
-                + System.getProperty("os.version") + " (" + System.getProperty("os.arch") + ")"));
-        grid.addRow(4, fieldLabel("Plik ustawień"), value(settings.getFile().toString()));
+        AppVersion version = AppVersion.current();
+        Label versionValue = value(PhotonApp.APP_NAME + " " + version.text());
+        versionValue.getStyleClass().add("about-version");
+        String java = System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ")";
+        String os = System.getProperty("os.name") + " " + System.getProperty("os.version")
+                + " (" + System.getProperty("os.arch") + ")";
+        grid.addRow(0, fieldLabel("Wersja"), versionValue);
+        grid.addRow(1, fieldLabel("Kompilacja"), value(version.buildText()));
+        grid.addRow(2, fieldLabel("Java"), value(java));
+        grid.addRow(3, fieldLabel("JavaFX"), value(System.getProperty("javafx.version")));
+        grid.addRow(4, fieldLabel("System"), value(os));
+        grid.addRow(5, fieldLabel("Plik ustawień"), value(settings.getFile().toString()));
+
+        // Do zgłaszania problemów: wszystko o wersji jednym kliknięciem.
+        Button copy = new Button("Kopiuj informacje o wersji", new FontIcon(MaterialDesignC.CONTENT_COPY));
+        copy.setOnAction(e -> {
+            javafx.scene.input.ClipboardContent content = new javafx.scene.input.ClipboardContent();
+            content.putString(PhotonApp.APP_NAME + " " + version.text() + "\n"
+                    + "Kompilacja: " + version.buildText() + "\n"
+                    + "Java: " + java + "\n"
+                    + "JavaFX: " + System.getProperty("javafx.version") + "\n"
+                    + "System: " + os);
+            javafx.scene.input.Clipboard.getSystemClipboard().setContent(content);
+            showFeedback("Skopiowano informacje o wersji do schowka.", false);
+        });
+        HBox copyRow = new HBox(copy);
+        copyRow.setPadding(new Insets(10, 0, 0, 0));
 
         return new FormSection(MaterialDesignI.INFORMATION_OUTLINE,
                 "O programie",
-                "PhotoN 2.0 — porządkowanie kolekcji zdjęć i filmów.",
-                grid);
+                "PhotoN — porządkowanie kolekcji zdjęć i filmów.",
+                grid, copyRow);
     }
 
     private Node buildActionBar() {

@@ -1447,3 +1447,21 @@
 .help-block:current {
     -fx-background-color: rgba(124, 92, 255, 0.28);
 }
+
+/* ===== Wersja programu ===== */
+.backup-version {
+    -fx-text-fill: -ph-text-muted;
+}
+
+.backup-version:outdated {
+    -fx-text-fill: #fbbf24;
+    -fx-font-weight: bold;
+}
+
+.about-version {
+    -fx-font-weight: bold;
+}
+
+.logo-version {
+    -fx-cursor: hand;
+}

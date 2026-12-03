@@ -209,7 +209,8 @@ final class AgentStatusWindow {
         };
         bar.setPreferredSize(new Dimension(0, TITLE_BAR_HEIGHT));
 
-        JLabel title = new JLabel(frame.getTitle());
+        JLabel title = new JLabel(frame.getTitle() + "   ·   " + com.photon.AppVersion.current().text());
+        title.setToolTipText(com.photon.AppVersion.current().buildText());
         title.setForeground(MUTED);
         title.setFont(font(Font.PLAIN, 12));
         title.setIconTextGap(8);

@@ -17,13 +17,20 @@ import java.util.stream.Collectors;
  *
  * @param state    RUNNING albo STOPPED (ostatni zapisany stan — o tym, czy proces żyje, decyduje blokada)
  * @param profiles stan każdego obsługiwanego profilu, w kolejności podanej przy uruchomieniu
+ * @param version  wersja programu, z której działa agent (np. {@code 2.0.0 (a1b2c3d)}); null u starszych agentów
  */
-public record AgentStatus(State state, long pid, Instant startedAt, Instant stoppedAt, List<ProfileStatus> profiles) {
+public record AgentStatus(State state, long pid, Instant startedAt, Instant stoppedAt, List<ProfileStatus> profiles,
+                          String version) {
 
     public enum State { RUNNING, STOPPED }
 
     public AgentStatus {
         profiles = profiles == null ? List.of() : List.copyOf(profiles);
+    }
+
+    /** Stan bez wersji (testy). */
+    public AgentStatus(State state, long pid, Instant startedAt, Instant stoppedAt, List<ProfileStatus> profiles) {
+        this(state, pid, startedAt, stoppedAt, profiles, null);
     }
 
     /**

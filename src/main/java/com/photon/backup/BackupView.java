@@ -1,5 +1,6 @@
 package com.photon.backup;
 
+import com.photon.AppVersion;
 import com.photon.phonearchive.PhoneArchiveOptions;
 import com.photon.phonearchive.PhoneArchiveProfileStore;
 import com.photon.phonearchive.SourceDuplicates;
@@ -78,8 +79,10 @@ public class BackupView extends BorderPane {
     /** Zaznaczenie profili (po nazwie) — przetrwa ponowne wczytanie listy. */
     private final Map<String, BooleanProperty> checked = new HashMap<>();
     private final Label profileDescription = new Label();
+    private static final PseudoClass OUTDATED = PseudoClass.getPseudoClass("outdated");
     private final Label stateLabel = new Label();
     private final Label sinceLabel = new Label("—");
+    private final Label versionLabel = new Label("—");
     private final VBox profileStates = new VBox(14);
     private final ListView<String> log = new ListView<>();
     private final Label feedback = new Label();
@@ -371,6 +374,9 @@ public class BackupView extends BorderPane {
         GridPane grid = formGrid();
         grid.addRow(0, fieldLabel("Stan"), stateLabel);
         grid.addRow(1, fieldLabel("Działa od"), sinceLabel);
+        versionLabel.getStyleClass().add("backup-version");
+        versionLabel.setWrapText(true);
+        grid.addRow(2, fieldLabel("Wersja agenta"), versionLabel);
         return new FormSection(MaterialDesignT.TIMER_OUTLINE, "Stan agenta",
                 "Odświeżany co sekundę, gdy ta zakładka jest otwarta.", grid, profileStates);
     }
@@ -474,11 +480,28 @@ public class BackupView extends BorderPane {
         stateLabel.pseudoClassStateChanged(ACTIVE, running);
         boolean live = running && s != null;
         sinceLabel.setText(live && s.startedAt() != null ? DATE_TIME.format(s.startedAt()) : "—");
+        refreshVersion(live ? s : null);
         List<Node> states = new ArrayList<>();
         if (s != null) {
             s.profiles().forEach(p -> states.add(profileState(p, live)));
         }
         profileStates.getChildren().setAll(states);
+    }
+
+    /** Wersja działającego agenta — ostrzeżenie, gdy to inna wersja niż ten program (np. po eksporcie). */
+    private void refreshVersion(AgentStatus live) {
+        String app = AppVersion.current().text();
+        boolean outdated = live != null && !app.equals(live.version());
+        if (live == null) {
+            versionLabel.setText("—");
+        } else if (outdated) {
+            versionLabel.setText((live.version() == null ? "starsza niż " + AppVersion.current().shortText()
+                    : live.version()) + "  —  inna niż ten program (" + app
+                    + "). Zatrzymaj agenta i uruchom go ponownie, aby działał w tej wersji.");
+        } else {
+            versionLabel.setText(live.version() + "  (taka sama jak program)");
+        }
+        versionLabel.pseudoClassStateChanged(OUTDATED, outdated);
     }
 
     private void refreshLog() {

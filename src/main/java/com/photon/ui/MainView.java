@@ -4,6 +4,7 @@ import com.photon.help.HelpView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
+import com.photon.AppVersion;
 import com.photon.PhotonApp;
 import com.photon.backup.BackupView;
 import com.photon.duplicates.DuplicateProfileSource;
@@ -206,9 +207,10 @@ public class MainView extends BorderPane {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Label version = new Label(PhotonApp.APP_NAME + " " + PhotonApp.APP_VERSION
+        Label version = new Label(PhotonApp.APP_NAME + " " + AppVersion.current().text()
                 + "  •  JavaFX " + System.getProperty("javafx.version"));
-        version.getStyleClass().add("status-text");
+        version.getStyleClass().addAll("status-text", "status-version");
+        version.setTooltip(new javafx.scene.control.Tooltip(AppVersion.current().buildText()));
 
         HBox bar = new HBox(status, spacer, version);
         bar.setAlignment(Pos.CENTER_LEFT);

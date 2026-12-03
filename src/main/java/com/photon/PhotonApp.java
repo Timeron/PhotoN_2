@@ -26,7 +26,8 @@ import com.photon.remote.RemoteFileSystemProvider;
 public class PhotonApp extends Application {
 
     public static final String APP_NAME = "PhotoN";
-    public static final String APP_VERSION = "2.0";
+    /** Numer wersji z pom.xml (np. 2.0.0) — patrz {@link AppVersion}. */
+    public static final String APP_VERSION = AppVersion.current().shortText();
 
     private static final String THEME = "/com/photon/styles/dark-theme.css";
     private static final PseudoClass MAXIMIZED = PseudoClass.getPseudoClass("maximized");
